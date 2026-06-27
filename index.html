@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeetPilot · Kakao Map</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>MeetPilot</h1>
+    <p>Kakao Map 데모</p>
+  </header>
+
+  <main>
+    <div id="map"></div>
+    <div id="map-error" class="map-error" hidden>
+      <p>지도를 불러오지 못했습니다.</p>
+      <p><code>app.js</code>의 <code>KAKAO_APP_KEY</code>에 발급받은 JavaScript 키를 넣어주세요.</p>
+    </div>
+  </main>
+
+  <!-- 카카오맵 SDK: autoload=false 로 두고 app.js 에서 kakao.maps.load 로 초기화 -->
+  <script
+    type="text/javascript"
+    src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=YOUR_KAKAO_JAVASCRIPT_KEY&autoload=false"
+    onerror="document.getElementById('map-error').hidden = false;"
+  ></script>
+  <script src="app.js"></script>
+</body>
+</html>
