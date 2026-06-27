@@ -5,8 +5,14 @@ import { useChat } from "@/hooks/useChat";
 import { MessageBubble } from "./MessageBubble";
 import { PlanSummary } from "./PlanSummary";
 
-export function ChatPanel() {
-  const { messages, plan, isLoading, sendMessage } = useChat();
+interface ChatPanelProps {
+  // 상위에서 공유하는 useChat 상태. 없으면 자체 인스턴스를 사용한다.
+  chat?: ReturnType<typeof useChat>;
+}
+
+export function ChatPanel({ chat }: ChatPanelProps = {}) {
+  const internalChat = useChat();
+  const { messages, plan, isLoading, sendMessage } = chat ?? internalChat;
   const [input, setInput] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {

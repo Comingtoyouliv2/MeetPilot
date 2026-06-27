@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { extractPlanFromMessages } from "@/lib/llm/extract-plan";
-import { SYSTEM_PROMPT } from "@/lib/llm/prompts";
+import { generateMeetingResponse, type ChatMessageInput } from "@/lib/llm/respond";
 
 export async function POST(request: Request) {
   try {
@@ -13,19 +12,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // TODO: OpenAI streaming response via Vercel AI SDK
-    const plan = await extractPlanFromMessages(messages);
+    const { reply, plan } = await generateMeetingResponse(
+      messages as ChatMessageInput[]
+    );
 
-    return NextResponse.json({
-      systemPrompt: SYSTEM_PROMPT,
-      plan,
-      reply: "모임 정보를 확인했어요. 맛집을 찾아볼게요!",
-    });
+    return NextResponse.json({ reply, plan });
   } catch (error) {
     console.error("[api/chat]", error);
-    return NextResponse.json(
-      { error: "Failed to process chat" },
-      { status: 500 }
-    );
+    const message =
+      error instanceof Error && error.message.includes("OPENAI_API_KEY")
+        ? "OPENAI_API_KEY가 설정되지 않았습니다 (.env.local 확인)"
+        : "Failed to process chat";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

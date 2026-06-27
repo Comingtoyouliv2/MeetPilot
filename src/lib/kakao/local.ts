@@ -4,12 +4,20 @@ interface SearchRestaurantsParams {
   query: string;
   lat?: number;
   lng?: number;
+  /** 중심 좌표로부터 반경(미터, 최대 20000). lat/lng와 함께 사용 */
+  radius?: number;
+  /** lat/lng 기준 정렬. 중간지점 근처 우선이면 "distance" */
+  sort?: "accuracy" | "distance";
+  size?: number;
 }
 
 export async function searchRestaurants({
   query,
   lat,
   lng,
+  radius,
+  sort,
+  size = 5,
 }: SearchRestaurantsParams): Promise<Restaurant[]> {
   const apiKey = process.env.KAKAO_REST_API_KEY;
   if (!apiKey) {
@@ -17,10 +25,17 @@ export async function searchRestaurants({
     return [];
   }
 
-  const params = new URLSearchParams({ query, size: "5" });
+  const params = new URLSearchParams({
+    query,
+    size: String(size),
+    // 음식점 카테고리로 한정
+    category_group_code: "FD6",
+  });
   if (lat !== undefined && lng !== undefined) {
     params.set("x", String(lng));
     params.set("y", String(lat));
+    if (radius !== undefined) params.set("radius", String(Math.min(radius, 20000)));
+    if (sort) params.set("sort", sort);
   }
 
   const response = await fetch(
